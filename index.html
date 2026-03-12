@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>마음 튼튼 스탬프 투어 (Mind Stamp Tour)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- 귀여운 둥근 글꼴(Hi Melody)과 영문(Nunito) 폰트 적용 -->
+    <link href="https://fonts.googleapis.com/css2?family=Hi+Melody&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- PDF 다운로드를 위한 html2pdf 라이브러리 추가 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        /* 1. THE SETUP - SOFT CLAYMORPHISM WORLD */
+        * { box-sizing: border-box; }
+        
+        body {
+            margin: 0;
+            padding: 40px 0;
+            /* 소프트 파스텔 핑크 배경 */
+            background-color: #FFF0F5; 
+            font-family: 'Nunito', 'Hi Melody', sans-serif;
+            /* 텍스트 색상: 가독성을 높인 진한 파스텔 레드 (채도 상승) */
+            color: #FF6B6B;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 35px;
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        /* 3D 클레이 느낌의 부드러운 직사각형 컨테이너 */
+        .clay-card {
+            width: 90%;
+            max-width: 500px;
+            background-color: #FFFFFF;
+            border-radius: 40px; /* 부풀어 오른 캡슐 모양 */
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            /* 깊이감 있는 이너 섀도우 & 소프트 드롭 섀도우 (그림자도 약간 진하게 조정) */
+            box-shadow: 
+                15px 15px 35px rgba(255, 107, 107, 0.20), 
+                -15px -15px 35px #FFFFFF,
+                inset 6px 6px 15px rgba(255, 255, 255, 1),
+                inset -6px -6px 15px rgba(255, 107, 107, 0.08);
+            transition: transform 0.3s ease;
+        }
+
+        /* 2. TYPOGRAPHY */
+        h1, h2, h3, p { margin: 0; letter-spacing: 1px; }
+        
+        h1 { 
+            font-size: 48px; 
+            line-height: 1.2;
+            color: #FF6B6B;
+            text-shadow: 2px 2px 4px rgba(255, 107, 107, 0.2);
+            margin-bottom: 15px;
+        }
+        
+        .slide-title { 
+            font-size: 34px; 
+            color: #FF6B6B;
+            margin-bottom: 25px;
+            display: inline-block;
+            position: relative;
+        }
+        
+        .subtitle { font-size: 24px; color: #FF6B6B; opacity: 0.9; margin-bottom: 20px; line-height: 1.4; }
+        .clay-card p { font-size: 22px; line-height: 1.5; margin-bottom: 15px; }
+
+        /* 3. APP UI COMPONENTS (클레이 버튼 및 폼) */
+        .clay-btn {
+            /* 파스텔 민트 버튼 */
+            background-color: #B5EAD7;
+            color: #FFFFFF;
+            font-family: 'Nunito', 'Hi Melody', sans-serif;
+            font-size: 26px;
+            padding: 15px 35px;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            box-shadow: 
+                8px 8px 16px rgba(181, 234, 215, 0.6), 
+                -8px -8px 16px #FFFFFF,
+                inset 4px 4px 10px rgba(255, 255, 255, 0.8),
+                inset -4px -4px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+            width: 100%;
+            margin-top: 15px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        /* 호버 효과 추가 */
+        .clay-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            filter: brightness(1.03);
+            box-shadow: 
+                8px 12px 20px rgba(181, 234, 215, 0.7), 
+                -8px -8px 16px #FFFFFF,
+                inset 4px 4px 10px rgba(255, 255, 255, 0.8),
+                inset -4px -4px 10px rgba(0, 0, 0, 0.05);
+        }
+        .clay-btn:active:not(:disabled) {
+            transform: scale(0.96) translateY(0);
+            box-shadow: 
+                4px 4px 8px rgba(181, 234, 215, 0.4), 
+                -4px -4px 8px #FFFFFF,
+                inset 6px 6px 12px rgba(0, 0, 0, 0.1),
+                inset -6px -6px 12px rgba(255, 255, 255, 0.8);
+        }
+        .clay-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            background-color: #E2E2E2;
+            box-shadow: none;
+            color: #999;
+        }
+        
+        .clay-input, .clay-textarea {
+            width: 100%;
+            padding: 20px;
+            border: none;
+            border-radius: 25px;
+            background-color: #FAFAFA;
+            font-family: 'Nunito', 'Hi Melody', sans-serif;
+            font-size: 22px;
+            color: #FF6B6B;
+            margin-bottom: 15px;
+            box-shadow: 
+                inset 6px 6px 12px rgba(255, 107, 107, 0.1),
+                inset -6px -6px 12px #FFFFFF;
+            transition: all 0.3s ease;
+        }
+        .clay-textarea { resize: none; height: 120px; }
+        .clay-input:focus, .clay-textarea:focus { 
+            outline: none; 
+            background-color: #FFFFFF;
+            box-shadow: 
+                inset 4px 4px 8px rgba(181, 234, 215, 0.3),
+                inset -4px -4px 8px #FFFFFF;
+        }
+        /* 플레이스홀더 색상도 조금 더 진하게 조정 */
+        .clay-input::placeholder, .clay-textarea::placeholder { color: #FF9E9E; }
+        
+        /* 4. VERTICAL ROADMAP UI (파스텔 그린 맵) */
+        .roadmap-card {
+            background-color: #E2F0CB; /* 파스텔 그린 */
+            box-shadow: 
+                15px 15px 35px rgba(226, 240, 203, 0.6), 
+                -15px -15px 35px #FFFFFF,
+                inset 6px 6px 15px rgba(255, 255, 255, 0.8),
+                inset -6px -6px 15px rgba(0, 0, 0, 0.05);
+        }
+        .roadmap-container {
+            position: relative; 
+            width: 100%; 
+            height: 600px; 
+            margin-top: 10px;
+            border-radius: 30px;
+        }
+        
+        /* 3D 동그란 아이콘 스탬프 노드 */
+        .stamp-node {
+            position: absolute; 
+            width: 65px; height: 65px; 
+            background: #FFFFFF; 
+            border-radius: 50%; /* 구 형태 */
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px; color: #FF6B6B; 
+            box-shadow: 
+                5px 5px 12px rgba(226, 240, 203, 0.8), 
+                -5px -5px 12px #FFFFFF,
+                inset 3px 3px 8px rgba(255,255,255,0.9),
+                inset -3px -3px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s ease; 
+            z-index: 2;
+            cursor: pointer;
+            transform: translate(-50%, -50%); 
+        }
+        
+        /* 스탬프 호버 효과 */
+        .stamp-node:hover {
+            transform: translate(-50%, -55%) scale(1.05);
+            box-shadow: 
+                8px 10px 16px rgba(226, 240, 203, 0.9), 
+                -5px -5px 12px #FFFFFF,
+                inset 3px 3px 8px rgba(255,255,255,1);
+        }
+        
+        /* 완료된 스탬프 (여학생 취향 핑크 하트) */
+        .stamp-node.active { 
+            background: #FFF0F5; 
+            color: #FF6B6B; 
+            box-shadow: 
+                inset 4px 4px 8px rgba(255, 107, 107, 0.15),
+                inset -4px -4px 8px #FFFFFF;
+        }
+
+        /* 현재 순서 뿜뿜 애니메이션 */
+        .stamp-node.current-node {
+            color: #FFFFFF;
+            background: #B5EAD7; /* 파스텔 민트로 강조 */
+            animation: pulse-bounce 1.5s infinite;
+            z-index: 10;
+        }
+
+        @keyframes pulse-bounce {
+            0% { transform: translate(-50%, -50%) scale(1); box-shadow: 5px 5px 12px rgba(181, 234, 215, 0.5); }
+            50% { transform: translate(-50%, -50%) scale(1.2); box-shadow: 8px 8px 20px rgba(181, 234, 215, 0.8); }
+            100% { transform: translate(-50%, -50%) scale(1); box-shadow: 5px 5px 12px rgba(181, 234, 215, 0.5); }
+        }
+        
+        /* 곡선 맞춤 위치 */
+        .node-1 { top: 8%; left: 35%; }
+        .node-2 { top: 20%; left: 75%; }
+        .node-3 { top: 35%; left: 55%; }
+        .node-4 { top: 50%; left: 25%; }
+        .node-5 { top: 62%; left: 45%; }
+        .node-6 { top: 75%; left: 75%; }
+        .node-7 { top: 86%; left: 55%; }
+        .node-8 { top: 94%; left: 35%; }
+
+        .progress-text { font-size: 24px; color: #7CA982; margin-top: 10px; background: rgba(255,255,255,0.6); padding: 10px 25px; border-radius: 25px;}
+
+        /* 5. BREATHING UI (부드러운 구 형태) */
+        .breathing-bubble {
+            width: 140px; height: 140px; background: #FF6B6B; margin: 20px auto;
+            border-radius: 50%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            color: #FFFFFF; font-size: 34px;
+            box-shadow: 
+                8px 8px 20px rgba(255, 107, 107, 0.4), 
+                -8px -8px 20px #FFFFFF,
+                inset 10px 10px 20px rgba(255,255,255,0.4),
+                inset -10px -10px 20px rgba(0,0,0,0.1);
+            transition: transform 0.5s ease;
+            text-align: center;
+            line-height: 1.2;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        /* 들숨 3초, 멈춤 3초, 날숨 5초 사이클 */
+        .animate-breathe { animation: breatheAnim 11s infinite linear; }
+        @keyframes breatheAnim { 
+            0% { transform: scale(1); background: #FF6B6B; } 
+            27.27% { transform: scale(1.6); background: #B5EAD7; box-shadow: 15px 15px 30px rgba(181, 234, 215, 0.5); } /* 3초: 들숨 끝 */
+            54.54% { transform: scale(1.6); background: #B5EAD7; box-shadow: 15px 15px 30px rgba(181, 234, 215, 0.5); } /* 6초: 멈춤 끝 */
+            100% { transform: scale(1); background: #FF6B6B; } /* 11초: 날숨 끝 */
+        }
+        
+        /* 6. 날씨 버튼 등 옵션 */
+        .weather-options { display: flex; gap: 15px; justify-content: center; margin-bottom: 20px; }
+        .weather-btn { 
+            background: #FAFAFA; border: none; border-radius: 50%; width: 70px; height: 70px; font-size: 32px; cursor: pointer;
+            box-shadow: 
+                5px 5px 10px rgba(255, 107, 107, 0.15), 
+                -5px -5px 10px #FFFFFF;
+            transition: all 0.2s;
+        }
+        /* 호버 효과 */
+        .weather-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 
+                5px 8px 12px rgba(255, 107, 107, 0.2), 
+                -5px -5px 10px #FFFFFF;
+        }
+        .weather-btn.selected { 
+            background: #FFF0F5;
+            box-shadow: 
+                inset 4px 4px 8px rgba(255, 107, 107, 0.2),
+                inset -4px -4px 8px #FFFFFF;
+            transform: scale(0.95);
+        }
+
+        .checkbox-label { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 22px; cursor: pointer; margin-bottom: 20px;}
+        .clay-checkbox { width: 30px; height: 30px; accent-color: #B5EAD7; cursor: pointer; }
+
+        /* 7. CERTIFICATE UI (떠다니는 수료증) */
+        .certificate-box {
+            background: #FAFAFA;
+            border-radius: 30px;
+            padding: 35px 25px;
+            width: 100%;
+            color: #FF6B6B; text-align: center;
+            box-shadow: 
+                inset 6px 6px 15px rgba(255, 107, 107, 0.08),
+                inset -6px -6px 15px #FFFFFF;
+        }
+        .cert-title { font-size: 38px; color: #B5EAD7; margin-bottom: 20px; text-shadow: 1px 1px 0px rgba(0,0,0,0.05); }
+        .cert-content { font-size: 20px; text-align: left; line-height: 1.8; margin-bottom: 20px; background: #FFFFFF; padding: 25px; border-radius: 25px; box-shadow: 4px 4px 10px rgba(0,0,0,0.02);}
+        .cert-highlight { color: #B5EAD7; font-weight: bold; font-size: 24px;}
+
+        /* 별과 하트 흩날리는 효과 */
+        .confetti { position: fixed; top: -20px; z-index: 9999; animation: fall linear forwards; font-size: 24px; color: #FF6B6B;}
+        @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+        
+        @keyframes stampBoom { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; } 50% { transform: translate(-50%, -50%) scale(1.4); } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+
+        .icon-circle { font-size: 40px; margin-bottom: 15px; color: #B5EAD7; text-shadow: 2px 2px 5px rgba(181, 234, 215, 0.5);}
+
+        /* 인쇄 및 PDF 저장용 완벽 지원 CSS */
+        @media print {
+            body { background: white; padding: 0; margin: 0; }
+            .clay-card { display: none !important; } /* 다른 카드들은 모두 숨김 */
+            #slide_cert { 
+                display: block !important; 
+                box-shadow: none; 
+                border: none; 
+                margin: 0 auto; 
+                padding: 20px; 
+                width: 100%; 
+            } /* 인증서 부분만 노출 */
+            .no-print { display: none !important; }
+            .certificate-box { 
+                box-shadow: none; 
+                border: 6px solid #B5EAD7; 
+                background: white;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Slide 1: 인트로 및 투어 시작 -->
+<div class="clay-card" id="slide_intro">
+    <h1>마음 튼튼<br>스탬프 투어</h1>
+    <p class="subtitle">마음을 돌보는 첫걸음,<br>나를 마주하는 연습 🌸</p>
+    
+    <div style="margin-top: 30px;">
+        <p>기분 좋은 파스텔 마을에서<br>8개의 긍정 스탬프를 모아보세요!</p>
+        <div style="margin-top: 25px;">
+            <input type="text" id="user-nickname" class="clay-input" placeholder="예쁜 닉네임을 적어주세요">
+            <button class="clay-btn" onclick="saveNickname()">여행 시작하기 🎈</button>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 3: 스탬프 대시보드 -->
+<div class="clay-card roadmap-card" id="slide_map">
+    <h2 class="slide-title" style="color: #7CA982;">나의 스탬프 지도</h2>
+    <p class="subtitle" style="margin-top: -10px; color: #7CA982;">동그란 길을 따라 걸어보아요!</p>
+    
+    <div class="roadmap-container">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%; height:100%; position:absolute; top:0; left:0; pointer-events:none;">
+            <!-- 하얀색 푹신한 길 -->
+            <path d="M 35 8 C 65 8, 85 15, 75 20 C 65 25, 65 30, 55 35 C 45 40, 25 45, 25 50 C 25 55, 35 58, 45 62 C 55 66, 85 70, 75 75 C 65 80, 65 83, 55 86 C 45 89, 45 94, 35 94" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" style="filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.05));"/>
+            <!-- 핑크색 중앙 점선 (색상 통일) -->
+            <path d="M 35 8 C 65 8, 85 15, 75 20 C 65 25, 65 30, 55 35 C 45 40, 25 45, 25 50 C 25 55, 35 58, 45 62 C 55 66, 85 70, 75 75 C 65 80, 65 83, 55 86 C 45 89, 45 94, 35 94" fill="none" stroke="#FF6B6B" stroke-width="3" stroke-dasharray="4 6" stroke-linecap="round"/>
+        </svg>
+        <div class="stamp-node node-1" id="stamp-1" onclick="scrollToMission(1)">1</div>
+        <div class="stamp-node node-2" id="stamp-2" onclick="scrollToMission(2)">2</div>
+        <div class="stamp-node node-3" id="stamp-3" onclick="scrollToMission(3)">3</div>
+        <div class="stamp-node node-4" id="stamp-4" onclick="scrollToMission(4)">4</div>
+        <div class="stamp-node node-5" id="stamp-5" onclick="scrollToMission(5)">5</div>
+        <div class="stamp-node node-6" id="stamp-6" onclick="scrollToMission(6)">6</div>
+        <div class="stamp-node node-7" id="stamp-7" onclick="scrollToMission(7)">7</div>
+        <div class="stamp-node node-8" id="stamp-8" onclick="scrollToMission(8)">8</div>
+    </div>
+    <div class="progress-text" id="progress-display">8개 중 0개 완료 (0%)</div>
+</div>
+
+<!-- 미션 1: 마음 날씨 -->
+<div class="clay-card" id="slide_m1">
+    <div class="icon-circle"><i class="fa-solid fa-sun"></i></div>
+    <h2 class="slide-title">M 1. 마음 날씨</h2>
+    <p>오늘 내 마음의 날씨는 어떤가요?</p>
+    <div class="weather-options">
+        <button class="weather-btn" onclick="selectWeather(this, '맑음')">☀️</button>
+        <button class="weather-btn" onclick="selectWeather(this, '구름')">☁️</button>
+        <button class="weather-btn" onclick="selectWeather(this, '비')">☔</button>
+    </div>
+    <input type="text" id="m1-memo" class="clay-input" placeholder="짧은 한 줄 일기 적기 ✍️">
+    <button class="clay-btn" onclick="completeMission(1, 'm1-memo', 'weatherMemo')">완료 & 쾅!</button>
+</div>
+
+<!-- 미션 2: 음악 감상 (1분 타이머 추가) -->
+<div class="clay-card" id="slide_m2">
+    <div class="icon-circle"><i class="fa-solid fa-music"></i></div>
+    <h2 class="slide-title">M 2. 음악 감상</h2>
+    <p>나를 기분 좋게 하는 음악을<br>1분 동안 찾아 들어보세요 🎵</p>
+    
+    <a href="https://www.youtube.com" target="_blank" class="clay-btn" style="display:inline-block; font-size: 20px; background: #FFB7B2; margin-bottom: 15px; text-decoration: none;" onclick="playPop()"><i class="fa-brands fa-youtube"></i> 유튜브에서 검색하기</a>
+    
+    <input type="text" id="m2-song" class="clay-input" placeholder="들은 음악 제목을 적어주세요">
+    
+    <h2 id="m2-timer-display" style="font-size: 40px; margin: 10px 0; color: #B5EAD7; text-shadow: 1px 1px 2px rgba(0,0,0,0.05);">01:00</h2>
+    
+    <button class="clay-btn" id="btn-m2-timer" onclick="startM2Timer()">1분 감상 시작하기</button>
+    <button class="clay-btn" id="btn-m2-complete" onclick="completeM2()" disabled>완료 & 쾅!</button>
+</div>
+
+<!-- 미션 3: 심호흡 (순서 텍스트 추가) -->
+<div class="clay-card" id="slide_m3">
+    <div class="icon-circle"><i class="fa-solid fa-wind"></i></div>
+    <h2 class="slide-title">M 3. 마음 비우기</h2>
+    <p>동그라미가 커질 때 숨을 들이마시고,<br>작아질 때 내쉬어 보세요 ☁️</p>
+    <!-- 새롭게 추가된 숨고르기 가이드 텍스트 -->
+    <p style="color: #7CA982; font-size: 20px; margin-top: -10px; margin-bottom: 15px;">(순서: 들숨 ➔ 멈춤 ➔ 날숨)</p>
+    
+    <div class="breathing-bubble" id="breathe-bubble">숨</div>
+    <h2 id="timer-display" style="font-size: 44px; margin: 20px 0; color: #B5EAD7; text-shadow: 2px 2px 4px rgba(0,0,0,0.05);">02:00</h2>
+    
+    <button class="clay-btn" id="btn-timer" onclick="startTimer()">타이머 시작</button>
+    <button class="clay-btn" style="background:#FAFAFA; color:#FF6B6B; margin-top:15px; font-size: 20px;" onclick="skipTimer()">바로 완료하기 ⏭</button>
+</div>
+
+<!-- 미션 4: 감사 일기 (텍스트 수정) -->
+<div class="clay-card" id="slide_m4">
+    <div class="icon-circle"><i class="fa-solid fa-gift"></i></div>
+    <h2 class="slide-title">M 4. 감사 일기</h2>
+    <p>오늘 미리 고마워 할 일 3가지 🍀</p>
+    <input type="text" id="m4-g1" class="clay-input" placeholder="1. 맛있는 간식을 먹어서">
+    <input type="text" id="m4-g2" class="clay-input" placeholder="2. 친구랑 재밌게 놀아서">
+    <input type="text" id="m4-g3" class="clay-input" placeholder="3. 예쁜 구름을 봐서">
+    <button class="clay-btn" onclick="completeGratitude()">완료 & 쾅!</button>
+</div>
+
+<!-- 미션 5: 명대사 추천 (명언 랜덤 추천 및 20초 타이머) -->
+<div class="clay-card" id="slide_m5">
+    <div class="icon-circle"><i class="fa-solid fa-lightbulb"></i></div>
+    <h2 class="slide-title">M 5. 명대사 추천</h2>
+    <p>인생에 힘이 되는 따뜻한 명언을 읽고<br>마음에 새겨보아요 🍿</p>
+    
+    <div style="background: #FAFAFA; padding: 25px; border-radius: 20px; margin: 15px 0; box-shadow: inset 2px 2px 8px rgba(0,0,0,0.05);">
+        <strong id="quote-text" style="color: #FF6B6B; font-size: 24px; line-height: 1.5;">버튼을 눌러<br>명언을 확인하세요!</strong>
+    </div>
+    
+    <h2 id="m5-timer-display" style="font-size: 40px; margin: 10px 0; color: #B5EAD7; text-shadow: 1px 1px 2px rgba(0,0,0,0.05);">00:20</h2>
+    
+    <button class="clay-btn" id="btn-m5-timer" onclick="startM5Timer()">명언 마음에 새기기 (20초)</button>
+    <button class="clay-btn" id="btn-m5-complete" onclick="completeM5()" disabled>완료 & 쾅!</button>
+</div>
+
+<!-- 미션 6: 산책 (텍스트 수정) -->
+<div class="clay-card" id="slide_m6">
+    <div class="icon-circle"><i class="fa-solid fa-shoe-prints"></i></div>
+    <h2 class="slide-title">M 6. 산책 인증</h2>
+    <p>밖에서 10분 이상 걸어보아요 👟</p>
+    <label class="checkbox-label">
+        <input type="checkbox" id="m6-check" class="clay-checkbox"> 나의 건강 체크!
+    </label>
+    <input type="text" id="m6-memo" class="clay-input" placeholder="산책하며 느낀 점">
+    <button class="clay-btn" onclick="completeWalk()">완료 & 쾅!</button>
+</div>
+
+<!-- 미션 7: 칭찬 일기 (텍스트 수정) -->
+<div class="clay-card" id="slide_m7">
+    <div class="icon-circle"><i class="fa-solid fa-thumbs-up"></i></div>
+    <h2 class="slide-title">M 7. 칭찬 일기</h2>
+    <p>오늘 하루도 수고할 나에게<br>따뜻한 칭찬 한마디 💖</p>
+    <textarea id="m7-compliment" class="clay-textarea" placeholder="오늘도 정말 잘할거야, 최고야!"></textarea>
+    <button class="clay-btn" onclick="completeMission(7, 'm7-compliment', 'compliment')">완료 & 쾅!</button>
+</div>
+
+<!-- 미션 8: 미래 편지 -->
+<div class="clay-card" id="slide_m8">
+    <div class="icon-circle"><i class="fa-solid fa-envelope-open-text"></i></div>
+    <h2 class="slide-title">M 8. 미래 편지</h2>
+    <p>1주일 뒤의 나에게 보내는 편지 💌</p>
+    <textarea id="m8-future" class="clay-textarea" placeholder="안녕? 1주일 뒤의 나는..."></textarea>
+    <button class="clay-btn" onclick="completeMission(8, 'm8-future', 'future')">완료 & 쾅!</button>
+</div>
+
+<!-- 수료증 화면 -->
+<div class="clay-card" id="slide_cert">
+    <div class="no-print">
+        <div class="icon-circle" style="font-size: 50px;"><i class="fa-solid fa-crown"></i></div>
+        <h2 style="font-size: 38px; margin-bottom:10px;">완주를 축하해요! 🎉</h2>
+        <p style="margin-bottom: 30px;">모든 예쁜 스탬프를 모았어요.</p>
+    </div>
+    
+    <div class="certificate-box">
+        <h1 class="cert-title">마음 여행 완주 인증서</h1>
+        <p style="font-size: 26px; margin-bottom: 20px; color:#FF6B6B;">이름: <span id="c-name" class="cert-highlight">OOO</span></p>
+        
+        <div class="cert-content">
+            위 학생은 <span class="cert-highlight">마음 튼튼 스탬프 투어</span>의 8가지 여정을 모두 사랑스럽게 완수하였습니다.<br><br>
+            <strong>[나의 예쁜 마음 기록]</strong><br>
+            <i class="fa-solid fa-heart" style="color:#FF6B6B"></i> 마음에 새긴 명언: <span id="c-movie" style="color:#777;"></span><br>
+            <i class="fa-solid fa-heart" style="color:#FF6B6B"></i> 미래 편지: <span id="c-future" style="color:#777;"></span><br>
+            <i class="fa-solid fa-heart" style="color:#FF6B6B"></i> 칭찬 한마디: <span id="c-compliment" style="color:#777;"></span>
+        </div>
+        
+        <div style="font-size: 24px; color: #B5EAD7; margin-top: 30px;">
+            <i class="fa-solid fa-ribbon" style="font-size: 50px; margin-bottom: 10px;"></i><br>
+            앞으로도 너의 빛나는 내일을 응원할게!
+        </div>
+    </div>
+    
+    <!-- PDF 다운로드 기능이 연결된 버튼 -->
+    <button id="print-btn" class="clay-btn no-print" style="margin-top: 30px;" onclick="downloadPDF()">
+        <i class="fa-solid fa-print"></i> 인증서 출력하기 (A4 PDF)
+    </button>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // ---- [웹 오디오 API: 효과음 생성기] ----
+    let audioCtx;
+    
+    window.initAudio = () => {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+    };
+
+    window.playPop = () => {
+        initAudio();
+        if(audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1000, audioCtx.currentTime + 0.1);
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.1);
+    };
+
+    window.playTada = () => {
+        initAudio();
+        if(audioCtx.state === 'suspended') audioCtx.resume();
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6 (도미솔도)
+        notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0, audioCtx.currentTime + i * 0.1);
+            gain.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + i * 0.1 + 0.05);
+            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + i * 0.1 + 0.4);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + i * 0.1);
+            osc.stop(audioCtx.currentTime + i * 0.1 + 0.4);
+        });
+    };
+
+    // 1분 타이머 완료 시 반복될 알림음
+    window.playBeep = () => {
+        initAudio();
+        if(audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime); // A5 음계
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.15);
+    };
+    // ------------------------------------------
+
+    // ---- [완벽한 A4 PDF 출력 기능] ----
+    window.downloadPDF = () => {
+        playPop(); 
+        const btn = document.getElementById('print-btn');
+        const originalText = btn.innerHTML;
+        
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 파일 만드는 중...';
+        btn.disabled = true;
+
+        const element = document.querySelector('.certificate-box');
+        const opt = {
+            margin:       0.3,
+            filename:     '마음여행_완주인증서.pdf',
+            image:        { type: 'jpeg', quality: 1 },
+            // 빈 화면 방지: A4 사이즈에 맞춰 렌더링되도록 windowWidth 강제 지정
+            html2canvas:  { scale: 2, useCORS: true, backgroundColor: '#FAFAFA', windowWidth: 1024 },
+            // A4 가로 방향(landscape)으로 완벽하게 저장
+            jsPDF:        { unit: 'in', format: 'a4', orientation: 'landscape' } 
+        };
+
+        html2pdf().set(opt).from(element).save().then(() => {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    };
+    // ------------------------------------------
+
+    // 1. 상태 초기화
+    let state = JSON.parse(localStorage.getItem('mindStampApp_Clay')) || {
+        name: '',
+        stamps: [false, false, false, false, false, false, false, false],
+        data: { weather: '', weatherMemo: '', song: '', movie: '', gratitude: ['', '', ''], walkChecked: false, walkMemo: '', compliment: '', future: '' }
+    };
+
+    window.saveState = () => {
+        localStorage.setItem('mindStampApp_Clay', JSON.stringify(state));
+        updateUI();
+    };
+
+    window.scrollToMission = (index) => {
+        playPop(); 
+        const targetId = 'slide_m' + index;
+        document.getElementById(targetId).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.selectWeather = (btn, weatherText) => {
+        playPop();
+        document.querySelectorAll('.weather-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.data.weather = weatherText;
+    };
+
+    window.completeMission = (index, inputId, dataKey) => {
+        playPop();
+        const input = document.getElementById(inputId);
+        if(input && !input.value.trim() && dataKey !== 'weatherMemo') {
+            alert('내용을 살짝 적어주세요! ✏️');
+            return;
+        }
+        if(input) state.data[dataKey] = input.value;
+        activateStamp(index);
+    };
+    
+    // M5 명언 추천 완료 로직
+    window.completeM5 = () => {
+        playPop();
+        activateStamp(5);
+    };
+
+    window.completeGratitude = () => {
+        playPop();
+        const g1 = document.getElementById('m4-g1').value;
+        const g2 = document.getElementById('m4-g2').value;
+        const g3 = document.getElementById('m4-g3').value;
+        if(!g1 || !g2 || !g3) {
+            alert('3가지를 모두 예쁘게 적어주세요! 📝');
+            return;
+        }
+        state.data.gratitude = [g1, g2, g3];
+        activateStamp(4);
+    };
+
+    window.completeWalk = () => {
+        playPop();
+        const isChecked = document.getElementById('m6-check').checked;
+        const memo = document.getElementById('m6-memo').value;
+        if(!isChecked) {
+            alert('건강 체크에 쏙! 체크해 주세요! 🚶‍♀️');
+            return;
+        }
+        state.data.walkChecked = true;
+        state.data.walkMemo = memo;
+        activateStamp(6);
+    };
+
+    window.saveNickname = () => {
+        playPop();
+        const name = document.getElementById('user-nickname').value;
+        if(!name) return alert('예쁜 이름을 적어주세요! 😊');
+        state.name = name;
+        saveState();
+        alert(`반가워요, ${name}님! 아래 지도로 이동할게요.`);
+        document.getElementById('slide_map').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    const activateStamp = (index) => {
+        if(!state.stamps[index - 1]) {
+            state.stamps[index - 1] = true;
+            saveState();
+            playTada(); 
+            
+            const node = document.getElementById(`stamp-${index}`);
+            if(node) {
+                node.style.animation = 'none';
+                void node.offsetWidth;
+                node.style.animation = 'stampBoom 0.5s cubic-bezier(0.25, 0.8, 0.25, 1) forwards';
+            }
+
+            // 완료 버튼을 누르면 즉시 스탬프 지도로 화면 부드럽게 이동
+            document.getElementById('slide_map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            // 지도로 화면이 충분히 이동할 시간(0.6초)을 준 뒤 스탬프 획득 메시지 띄우기
+            setTimeout(() => {
+                alert(`짠! 핑크 스탬프 ${index}번 획득! 💖`);
+                
+                if(state.stamps.every(Boolean)) {
+                    setTimeout(() => {
+                        alert('우와! 모든 퀘스트를 다 마쳤어요! 🎉 아래 인증서를 확인해볼까요?');
+                        throwConfetti();
+                        document.getElementById('slide_cert').scrollIntoView({ behavior: 'smooth' });
+                    }, 1000);
+                }
+            }, 600);
+        } else {
+            alert('이미 받은 스탬프예요! 내용은 업데이트 해두었어요. ✅');
+            saveState();
+            document.getElementById('slide_map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    };
+
+    const updateUI = () => {
+        let completedCount = 0;
+        let currentFound = false; 
+        
+        for(let i = 0; i < 8; i++) {
+            const node = document.getElementById(`stamp-${i + 1}`);
+            if(node) {
+                node.classList.remove('active', 'current-node'); 
+                
+                if(state.stamps[i]) {
+                    node.classList.add('active');
+                    node.innerHTML = '<i class="fa-solid fa-heart"></i>'; 
+                    completedCount++;
+                } else {
+                    node.innerHTML = i + 1;
+                    if(!currentFound) {
+                        node.classList.add('current-node');
+                        currentFound = true;
+                    }
+                }
+            }
+        }
+        
+        document.getElementById('progress-display').innerText = `벌써 8개 중 ${completedCount}개 완료! (${Math.round((completedCount/8)*100)}%)`;
+
+        if(state.name) document.getElementById('user-nickname').value = state.name;
+        if(state.data.weatherMemo) document.getElementById('m1-memo').value = state.data.weatherMemo;
+        if(state.data.song) document.getElementById('m2-song').value = state.data.song;
+        if(state.data.gratitude[0]) {
+            document.getElementById('m4-g1').value = state.data.gratitude[0];
+            document.getElementById('m4-g2').value = state.data.gratitude[1];
+            document.getElementById('m4-g3').value = state.data.gratitude[2];
+        }
+        if(state.data.walkChecked) document.getElementById('m6-check').checked = true;
+        if(state.data.walkMemo) document.getElementById('m6-memo').value = state.data.walkMemo;
+        if(state.data.compliment) document.getElementById('m7-compliment').value = state.data.compliment;
+        if(state.data.future) document.getElementById('m8-future').value = state.data.future;
+
+        document.getElementById('c-name').innerText = state.name || '방문자';
+        document.getElementById('c-movie').innerText = state.data.movie || '아직 적지 않았어요.';
+        document.getElementById('c-future').innerText = state.data.future || '아직 적지 않았어요.';
+        document.getElementById('c-compliment').innerText = state.data.compliment || '아직 적지 않았어요.';
+
+        // M2, M5 버튼 상태 복원
+        if(state.stamps[1]) {
+            const btn2 = document.getElementById('btn-m2-complete');
+            if(btn2) btn2.disabled = false;
+        }
+        if(state.stamps[4]) {
+            const btn5 = document.getElementById('btn-m5-complete');
+            if(btn5) btn5.disabled = false;
+            if(state.data.movie) document.getElementById('quote-text').innerText = `"${state.data.movie}"`;
+        }
+    };
+
+    // M2: 음악 감상 1분 타이머 로직 및 완료 처리
+    let m2AlarmInterval;
+
+    // 알림음 수동 종료 함수 추가
+    window.stopM2Alarm = () => {
+        playPop();
+        clearInterval(m2AlarmInterval);
+        const btnTimer = document.getElementById('btn-m2-timer');
+        if(btnTimer) {
+            btnTimer.innerText = "감상 완료! 멋져요 🎵";
+            btnTimer.disabled = true;
+        }
+    };
+
+    window.completeM2 = () => {
+        playPop();
+        
+        // 사용자가 글을 적지 않고 누르더라도 알림음은 즉시 멈추도록 수정
+        clearInterval(m2AlarmInterval);
+        const btnTimer = document.getElementById('btn-m2-timer');
+        if(btnTimer) {
+            btnTimer.innerText = "감상 완료! 멋져요 🎵";
+            btnTimer.disabled = true;
+        }
+
+        const input = document.getElementById('m2-song');
+        if(!input.value.trim()) {
+            alert('어떤 음악을 들었는지 제목을 살짝 적어주세요! 🎵');
+            return;
+        }
+
+        state.data['song'] = input.value;
+        activateStamp(2);
+    };
+
+    window.startM2Timer = () => {
+        playPop();
+        let timeLeft = 60;
+        const btnTimer = document.getElementById('btn-m2-timer');
+        const display = document.getElementById('m2-timer-display');
+        btnTimer.disabled = true;
+        btnTimer.onclick = window.startM2Timer; // 버튼 원래 기능 복구
+
+        let m2Int = setInterval(() => {
+            timeLeft--;
+            display.innerText = `00:${timeLeft.toString().padStart(2, '0')}`;
+            if(timeLeft <= 0) {
+                clearInterval(m2Int);
+                document.getElementById('btn-m2-complete').disabled = false;
+                
+                // 알림음을 직접 끌 수 있도록 버튼 활성화 및 문구 변경
+                btnTimer.innerText = "알림음 끄기 🔕 (클릭)";
+                btnTimer.disabled = false;
+                btnTimer.onclick = window.stopM2Alarm;
+                
+                // 1분이 지나면 1초 간격으로 계속 알림음 재생
+                playBeep();
+                m2AlarmInterval = setInterval(playBeep, 1000);
+            }
+        }, 1000);
+    };
+
+    // M3: 심호흡 타이머 로직 (순서 안내 포함)
+    let timerInterval;
+    let textInterval; 
+    let timeLeft = 120; 
+
+    window.startTimer = () => {
+        playPop();
+        clearInterval(timerInterval);
+        clearInterval(textInterval);
+        timeLeft = 120;
+        const bubble = document.getElementById('breathe-bubble');
+        bubble.classList.add('animate-breathe');
+        
+        let startTime = Date.now();
+        
+        textInterval = setInterval(() => {
+            let elapsed = Date.now() - startTime;
+            let cycleTime = elapsed % 11000;
+            
+            if(cycleTime < 3000) {
+                bubble.innerHTML = '들 숨<br><span style="font-size:18px">(3초)</span>';
+            } else if(cycleTime < 6000) {
+                bubble.innerHTML = '멈 춤<br><span style="font-size:18px">(3초)</span>';
+            } else {
+                bubble.innerHTML = '날 숨<br><span style="font-size:18px">(5초)</span>';
+            }
+        }, 50);
+        
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            let m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+            let s = (timeLeft % 60).toString().padStart(2, '0');
+            document.getElementById('timer-display').innerText = `${m}:${s}`;
+            
+            if(timeLeft <= 0) {
+                clearInterval(timerInterval);
+                clearInterval(textInterval);
+                bubble.classList.remove('animate-breathe');
+                bubble.innerHTML = '숨';
+                document.getElementById('timer-display').innerText = "02:00";
+                activateStamp(3);
+            }
+        }, 1000);
+    };
+
+    window.skipTimer = () => {
+        playPop();
+        clearInterval(timerInterval);
+        clearInterval(textInterval);
+        const bubble = document.getElementById('breathe-bubble');
+        bubble.classList.remove('animate-breathe');
+        bubble.innerHTML = '숨';
+        document.getElementById('timer-display').innerText = "02:00";
+        activateStamp(3);
+    };
+
+    // M5: 명대사 추천 랜덤 로직 및 20초 타이머
+    window.startM5Timer = () => {
+        playPop();
+        let timeLeft = 20;
+        const btnTimer = document.getElementById('btn-m5-timer');
+        const display = document.getElementById('m5-timer-display');
+        btnTimer.disabled = true;
+
+        const quotes = [
+            "내일은 내일의 태양이 뜬다.",
+            "피할 수 없으면 즐겨라.",
+            "꿈을 계속 간직하고 있으면 반드시 실현할 때가 온다.",
+            "오랫동안 꿈을 그리는 사람은 마침내 그 꿈을 닮아간다.",
+            "가장 어두운 밤도 끝이 나고 태양은 떠오른다.",
+            "스스로를 믿는 순간, 어떻게 살아야 할지 알게 된다."
+        ];
+        const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+        document.getElementById('quote-text').innerText = `"${randomQuote}"`;
+
+        let m5Int = setInterval(() => {
+            timeLeft--;
+            display.innerText = `00:${timeLeft.toString().padStart(2, '0')}`;
+            if(timeLeft <= 0) {
+                clearInterval(m5Int);
+                document.getElementById('btn-m5-complete').disabled = false;
+                state.data.movie = randomQuote; // 명언 데이터 저장
+                btnTimer.innerText = "마음에 새기기 완료! ✨";
+            }
+        }, 1000);
+    };
+
+    // 파스텔 톤 흩날리는 효과
+    const throwConfetti = () => {
+        const emojis = ['🌸', '💖', '✨', '🎈', '🍀'];
+        for(let i=0; i<50; i++) {
+            let conf = document.createElement('div');
+            conf.className = 'confetti';
+            conf.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            conf.style.left = Math.random() * 100 + 'vw';
+            conf.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+            document.body.appendChild(conf);
+            setTimeout(() => conf.remove(), 4000);
+        }
+    };
+
+    updateUI();
+});
+</script>
+
+</body>
+</html>
